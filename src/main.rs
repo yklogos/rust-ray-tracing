@@ -8,9 +8,25 @@ use vec3::{Point3, Vec3};
 
 use std::cmp::max;
 
+fn dot_product(a: Vec3, b: Vec3) -> f64 {
+    a.x * b.x + a.y * b.y + a.z * b.z
+}
+
+fn hit_sphere(center: Point3, radius: f64, ray: Ray) -> bool {
+    let oc = center - ray.origin;
+    let a = dot_product(ray.direction, ray.direction);
+    let b = -2.0 * dot_product(ray.direction, oc);
+    let c = dot_product(oc, oc) - radius * radius;
+    let delta = b*b - 4.0*a*c;
+    delta >= 0.0
+}
+
 fn ray_color(ray: Ray) -> Color {
-    let unit_direction = ray.unit_direction();
-    let a = 0.5 * (unit_direction.y() + 1.0);
+    if hit_sphere(Point3::new(0.0, 0.0, -1.0), 0.5, ray) {
+        return Color::new(1.0, 0.0, 0.0);
+    }
+    let unit_direction = ray.direction.unit_vector();
+    let a = 0.5 * (unit_direction.y + 1.0);
     Color::new(1.0, 1.0, 1.0) * (1.0 - a) + Color::new(0.5, 0.7, 1.0) * a
 }
 
